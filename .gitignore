@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Godot 4
+# ---------------------------------------------------------------------------
+# Imported cache, editor state, shader cache — regenerated on first editor open
+.godot/
+# Android build template
+/android/
+# Compiled translations
+*.translation
+
+# ---------------------------------------------------------------------------
+# Exported builds (add your export folder if you change the default)
+# ---------------------------------------------------------------------------
+build/
+export/
+*.pck
+*.exe
+*.console
+*.dmg
+*.apk
+*.aab
+*.x86_64
+*.x86_32
+*.arm64
+*.arm32
+# may contain keystore passwords / machine paths
+export_presets.cfg
+
+# ---------------------------------------------------------------------------
+# Godot / Blender / editor leftovers
+# ---------------------------------------------------------------------------
+*.tmp
+*.bak
+*.orig
+*.blend1
+*.blend2
+*~
+*.swp
+.idea/
+.vscode/
+.history/
+
+# ---------------------------------------------------------------------------
+# OS junk
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Python / scratch helpers
+# ---------------------------------------------------------------------------
+__pycache__/
+*.pyc
+
+# NOTE: keep these tracked — Godot needs them and they are small text files:
+#   *.import   (import settings + resource uids)
+#   *.uid      (script uid sidecars)
+#   *.gdshader / *.gd (addons/open_grass is a project dependency)
+#   data/*.json, addons/, icon.svg

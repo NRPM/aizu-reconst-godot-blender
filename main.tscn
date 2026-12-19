@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://bq1xxqvnaplsc"]
+
+[ext_resource type="PackedScene" uid="uid://c71b8xyrjxgvj" path="res://assets/aizu_city.glb" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://trl51hiw6k8y" path="res://scripts/traffic.gd" id="2_0xm2m"]
+[ext_resource type="Shape3D" path="res://assets/city_colliders.res" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://de4ln6ndpp0uu" path="res://scripts/player.gd" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://cao2074c75ifj" path="res://scripts/train.gd" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://2qn0fpdphuhm" path="res://scripts/people.gd" id="6_7mycd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7mycd"]
+size = Vector3(4200, 2, 4200)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_272bh"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0xm2m"]
+sky_top_color = Color(0.3, 0.47, 0.74, 1)
+sky_horizon_color = Color(0.76, 0.83, 0.9, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.3, 0.34, 0.38, 1)
+ground_horizon_color = Color(0.76, 0.83, 0.9, 1)
+ground_curve = 0.05
+sun_angle_max = 8.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="Sky_h2yge"]
+sky_material = SubResource("ProceduralSkyMaterial_0xm2m")
+
+[sub_resource type="Environment" id="Environment_1bvp3"]
+background_mode = 2
+sky = SubResource("Sky_h2yge")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+tonemap_mode = 4
+tonemap_exposure = 1.1
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.72, 0.79, 0.88, 1)
+fog_density = 0.00012
+fog_sky_affect = 0.0
+
+[node name="Main" type="Node3D" unique_id=884673271]
+
+[node name="AizuCity" parent="." unique_id=2039502224 instance=ExtResource("1_ig7tw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7831421, 6.1035156e-05, -1.2855225)
+
+[node name="Traffic" type="Node3D" parent="AizuCity" unique_id=687379714]
+script = ExtResource("2_0xm2m")
+
+[node name="Colliders" type="StaticBody3D" parent="AizuCity" unique_id=1825166055]
+
+[node name="Ground" type="CollisionShape3D" parent="AizuCity/Colliders" unique_id=726678868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.91, 0)
+shape = SubResource("BoxShape3D_7mycd")
+
+[node name="Buildings" type="CollisionShape3D" parent="AizuCity/Colliders" unique_id=652330927]
+shape = ExtResource("3_1bvp3")
+
+[node name="Player" type="CharacterBody3D" parent="AizuCity" unique_id=2021730540]
+transform = Transform3D(-0.98355734, 0, 0.18059623, 0, 1, 0, -0.18059623, 0, -0.98355734, -1, 1.1, 2)
+script = ExtResource("4_lquwl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AizuCity/Player" unique_id=156970286]
+shape = SubResource("CapsuleShape3D_272bh")
+
+[node name="Camera3D" type="Camera3D" parent="AizuCity/Player" unique_id=2073108112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+current = true
+fov = 70.0
+far = 8000.0
+
+[node name="Train" type="Node3D" parent="AizuCity" unique_id=1351423164]
+script = ExtResource("5_lquwl")
+
+[node name="People" type="Node3D" parent="AizuCity" unique_id=632337580]
+script = ExtResource("6_7mycd")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=425807608]
+environment = SubResource("Environment_1bvp3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=934951945]
+transform = Transform3D(-0.60589355, 0.6049885, -0.51660603, 0.035171784, 0.669109, 0.7423316, 0.7947679, 0.43160397, -0.42668736, 0, 11.930101, 0)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_fade_start = 0.95
+directional_shadow_max_distance = 1800.0
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=657232725]
+transform = Transform3D(-0.8970121, 0.24754412, -0.36618462, 0, 0.8284608, 0.56004703, 0.44200596, 0.502369, -0.7431394, 70, 260, 880)
+fov = 41.0
+near = 1.0
+far = 8000.0
