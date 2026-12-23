@@ -58,3 +58,9 @@ __pycache__/
 #   *.uid      (script uid sidecars)
 #   *.gdshader / *.gd (addons/open_grass is a project dependency)
 #   data/*.json, addons/, icon.svg
+
+# Local showcase media — not tracked in git
+screenshots/
+thumbnails/
+trailers/
+/trailer.mp4

@@ -6,6 +6,16 @@
 [ext_resource type="Script" uid="uid://de4ln6ndpp0uu" path="res://scripts/player.gd" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://cao2074c75ifj" path="res://scripts/train.gd" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://2qn0fpdphuhm" path="res://scripts/people.gd" id="6_7mycd"]
+[ext_resource type="Script" uid="uid://4mull1lscesh" path="res://scripts/hud.gd" id="7_hud"]
+[ext_resource type="Shape3D" path="res://assets/castle_colliders.res" id="8_castle"]
+[ext_resource type="Script" uid="uid://b1rlu7bh15lrr" path="res://scripts/minimap.gd" id="9_minimap"]
+[ext_resource type="Script" uid="uid://dwrk85eqaj8uk" path="res://scripts/gps.gd" id="10_gps"]
+[ext_resource type="Script" uid="uid://b1pets8ho78og" path="res://scripts/map_screen.gd" id="11_mapscreen"]
+[ext_resource type="Script" uid="uid://bjopv6ar1a2ai" path="res://scripts/boundary.gd" id="12_boundary"]
+[ext_resource type="PackedScene" uid="uid://djv4ggka5ydge" path="res://assets/mountains.glb" id="13_mountains"]
+[ext_resource type="Script" uid="uid://cmqi3iyr0gofd" path="res://scripts/optimize.gd" id="14_optimizer"]
+[ext_resource type="Script" uid="uid://cu4hcs2w0bgdl" path="res://scripts/vector_shadows.gd" id="15_vector_shadows"]
+[ext_resource type="Script" uid="uid://dxek3oe5alq8y" path="res://scripts/water.gd" id="16_water"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7mycd"]
 size = Vector3(4200, 2, 4200)
@@ -31,13 +41,12 @@ sky_material = SubResource("ProceduralSkyMaterial_0xm2m")
 background_mode = 2
 sky = SubResource("Sky_h2yge")
 ambient_light_source = 3
-ambient_light_energy = 0.5
+ambient_light_energy = 0.35
 tonemap_mode = 4
-tonemap_exposure = 1.1
 ssao_enabled = true
 fog_enabled = true
 fog_light_color = Color(0.72, 0.79, 0.88, 1)
-fog_density = 0.00012
+fog_density = 5e-05
 fog_sky_affect = 0.0
 
 [node name="Main" type="Node3D" unique_id=884673271]
@@ -57,6 +66,20 @@ shape = SubResource("BoxShape3D_7mycd")
 [node name="Buildings" type="CollisionShape3D" parent="AizuCity/Colliders" unique_id=652330927]
 shape = ExtResource("3_1bvp3")
 
+[node name="Castle" type="CollisionShape3D" parent="AizuCity/Colliders" unique_id=853925671]
+shape = ExtResource("8_castle")
+
+[node name="Boundary" type="Node3D" parent="AizuCity" unique_id=402917365]
+script = ExtResource("12_boundary")
+
+[node name="Mountains" parent="AizuCity" unique_id=2122436971 instance=ExtResource("13_mountains")]
+
+[node name="VectorShadows" type="Node3D" parent="AizuCity" unique_id=1984372651]
+script = ExtResource("15_vector_shadows")
+
+[node name="Water" type="Node3D" parent="AizuCity" unique_id=1837459206]
+script = ExtResource("16_water")
+
 [node name="Player" type="CharacterBody3D" parent="AizuCity" unique_id=2021730540]
 transform = Transform3D(-0.98355734, 0, 0.18059623, 0, 1, 0, -0.18059623, 0, -0.98355734, -1, 1.1, 2)
 script = ExtResource("4_lquwl")
@@ -68,7 +91,7 @@ shape = SubResource("CapsuleShape3D_272bh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
 current = true
 fov = 70.0
-far = 8000.0
+far = 30000.0
 
 [node name="Train" type="Node3D" parent="AizuCity" unique_id=1351423164]
 script = ExtResource("5_lquwl")
@@ -76,13 +99,27 @@ script = ExtResource("5_lquwl")
 [node name="People" type="Node3D" parent="AizuCity" unique_id=632337580]
 script = ExtResource("6_7mycd")
 
+[node name="Hud" type="CanvasLayer" parent="." unique_id=105742091]
+script = ExtResource("7_hud")
+
+[node name="Minimap" type="CanvasLayer" parent="." unique_id=918420763]
+script = ExtResource("9_minimap")
+
+[node name="Gps" type="Node" parent="." unique_id=571204836]
+script = ExtResource("10_gps")
+
+[node name="MapScreen" type="CanvasLayer" parent="." unique_id=683915274]
+script = ExtResource("11_mapscreen")
+
+[node name="Optimizer" type="Node" parent="." unique_id=551093827]
+script = ExtResource("14_optimizer")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=425807608]
 environment = SubResource("Environment_1bvp3")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=934951945]
 transform = Transform3D(-0.60589355, 0.6049885, -0.51660603, 0.035171784, 0.669109, 0.7423316, 0.7947679, 0.43160397, -0.42668736, 0, 11.930101, 0)
-light_energy = 1.15
-shadow_enabled = true
+layers = 2
 directional_shadow_fade_start = 0.95
 directional_shadow_max_distance = 1800.0
 
@@ -90,4 +127,4 @@ directional_shadow_max_distance = 1800.0
 transform = Transform3D(-0.8970121, 0.24754412, -0.36618462, 0, 0.8284608, 0.56004703, 0.44200596, 0.502369, -0.7431394, 70, 260, 880)
 fov = 41.0
 near = 1.0
-far = 8000.0
+far = 30000.0

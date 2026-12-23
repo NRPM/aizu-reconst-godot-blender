@@ -7,6 +7,7 @@ extends Node3D
 
 const PATH_FILE := "res://data/train.json"
 const MODEL := "res://assets/one_man_train.glb"
+const BlobShadow := preload("res://scripts/blob_shadow.gd")
 const CRUISE := 11.0          # m/s (~40 km/h)
 const ACCEL := 0.9            # m/s^2
 const BRAKE := 0.9            # m/s^2
@@ -72,6 +73,18 @@ func _build() -> void:
 	_dir = 1.0
 	_speed = CRUISE
 	_dwell = 0.0
+	var blob_mat := BlobShadow.make_material(0.5)
+	var blob_mesh := BlobShadow.make_quad(blob_mat)
+	for c in _cars:
+		var bn := MeshInstance3D.new()
+		bn.name = "blob_shadow"
+		bn.mesh = blob_mesh
+		bn.material_override = blob_mat
+		bn.layers = 4
+		bn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bn.position = Vector3(0.0, 0.13, 0.0)
+		bn.scale = Vector3(3.7, 1.0, 14.6)
+		(c["node"] as Node3D).add_child(bn)
 	_built = true
 	_update_cars()
 

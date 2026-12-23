@@ -16,6 +16,7 @@ const FAR_POP_DIST := 110.0  # in-view spawns are only allowed beyond this 3D di
 const DROP_FACTOR := 1.30    # beyond this x spawn_radius a walker is a despawn candidate...
 const HARD_DROP_FACTOR := 1.90  # ...and is removed regardless of view beyond this x spawn_radius
 const SPAWN_TRIES := 16      # rejection samples per frame (spawn points are drawn by path length)
+const BlobShadow := preload("res://scripts/blob_shadow.gd")
 
 @export var max_people := 150
 @export_range(40.0, 400.0, 1.0) var spawn_radius := 170.0
@@ -25,6 +26,7 @@ var _edges: Array = []      # {a, b, pts: PackedVector2Array, cum: PackedFloat32
 var _adj: Array = []        # per node: Array of [edge_id, dir]
 var _cum_w: PackedFloat32Array = PackedFloat32Array()   # cumulative weighted arclength per edge
 var _total_w := 0.0           # total weighted arclength of all edges
+var _blob_mm: MultiMesh
 var _scenes: Array = []     # [{scene, anim_len}]
 var _keep := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
@@ -33,11 +35,13 @@ var _built := false
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		max_people = mini(max_people, 70)     # smaller crowd on the web build
 	_build()
 
 
 func _build() -> void:
-	for ch in get_children():
+	for ch in get_children(true):
 		remove_child(ch)
 		ch.free()
 	_walkers.clear()
@@ -98,6 +102,18 @@ func _build() -> void:
 	if _scenes.is_empty() or _edges.is_empty():
 		return
 	_rng.seed = 0x9E0F1E
+	var bmm := MultiMesh.new()
+	bmm.transform_format = MultiMesh.TRANSFORM_3D
+	bmm.mesh = BlobShadow.make_quad(BlobShadow.make_material(0.55))
+	bmm.instance_count = max_people
+	bmm.visible_instance_count = 0
+	var bmmi := MultiMeshInstance3D.new()
+	bmmi.name = "blobs"
+	bmmi.multimesh = bmm
+	bmmi.layers = 4
+	bmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bmmi, false, Node.INTERNAL_MODE_BACK)
+	_blob_mm = bmm
 	_built = true
 
 
@@ -108,6 +124,14 @@ func _camera() -> Camera3D:
 			return null
 		return ei.get_editor_viewport_3d(0).get_camera_3d()
 	return get_viewport().get_camera_3d()
+
+
+func _set_walker_layers(n: Node) -> void:
+	# layer 3 only: walkers stay out of the minimap camera (cull_mask 1) but show in the game / map cameras
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = 4
+	for c in n.get_children():
+		_set_walker_layers(c)
 
 
 func _in_view(cam: Camera3D, p: Vector2, h: float) -> bool:
@@ -183,6 +207,7 @@ func _spawn(focus: Vector2, radius: float, cam: Camera3D) -> bool:
 	var model: Dictionary = _scenes[ki]
 	var node: Node3D = (model["scene"] as PackedScene).instantiate()
 	add_child(node)
+	_set_walker_layers(node)
 	var ap: AnimationPlayer = node.find_child("AnimationPlayer", true, false)
 	var castle: bool = int(e["kind"]) == 2
 	var speed := _rng.randf_range(0.85, 1.25) if castle else _rng.randf_range(1.15, 1.55)
@@ -288,6 +313,13 @@ func _process(delta: float) -> void:
 		if not _advance(w, delta, focus, cam):
 			(w["node"] as Node3D).queue_free()
 			_walkers.remove_at(i)
+	if _blob_mm != null:
+		for i in range(_walkers.size()):
+			var wn: Node3D = _walkers[i]["node"]
+			var wp: Vector3 = wn.position
+			var bb := Basis(Vector3.UP, wn.rotation.y) * Basis.from_scale(Vector3(1.05, 1.0, 0.85))
+			_blob_mm.set_instance_transform(i, Transform3D(bb, Vector3(wp.x, wp.y + 0.03, wp.z)))
+		_blob_mm.visible_instance_count = _walkers.size()
 
 
 func get_walker_count() -> int:

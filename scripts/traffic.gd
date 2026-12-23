@@ -34,6 +34,7 @@ const HARD_DROP_FACTOR := 1.90  # ...and it is removed regardless of view beyond
 const TURN_LAT_ACCEL := 4.5     # lateral acceleration budget (m/s²) -> turn speed limit
 const TURN_NODE_R := 9.0        # junction nodes reserved around a turning car's curve
 const CURVE_SAMPLES := 16       # arclength samples per turn curve
+const BlobShadow := preload("res://scripts/blob_shadow.gd")
 
 @export var data_path := "res://data/traffic.json"
 @export var cars_path := "res://assets/cars.glb"
@@ -66,6 +67,8 @@ var _built := false
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		max_cars = mini(max_cars, 60)         # fewer cars in the web build
 	_build()
 
 
@@ -163,6 +166,8 @@ func _build() -> void:
 		return
 
 	# ---- one MultiMesh per vehicle type for the body, one per wheel slot for the wheels ----
+	var blob_mat: StandardMaterial3D = BlobShadow.make_material(0.5)
+	var blob_quad: PlaneMesh = BlobShadow.make_quad(blob_mat)
 	_rng.seed = RNG_SEED
 	for name in mix:
 		if float(mix[name]) <= 0.0 or not models.has(name):
@@ -172,6 +177,18 @@ func _build() -> void:
 		var aabb: AABB = body_mesh.get_aabb()
 		var pool: int = maxi(1, int(round(max_cars * float(mix[name]) / total_w)))
 		var mm := _new_mm("mm_" + String(name), body_mesh, pool)
+		var blob_mm := MultiMesh.new()
+		blob_mm.transform_format = MultiMesh.TRANSFORM_3D
+		blob_mm.mesh = blob_quad
+		blob_mm.instance_count = pool
+		blob_mm.visible_instance_count = 0
+		var blob_mmi := MultiMeshInstance3D.new()
+		blob_mmi.name = "blob_" + String(name)
+		blob_mmi.multimesh = blob_mm
+		blob_mmi.material_override = blob_mat
+		blob_mmi.layers = 4
+		blob_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(blob_mmi, false, Node.INTERNAL_MODE_BACK)
 		var wheel_slots: Array = []
 		var model_wheels: Array = model["wheels"]
 		var steer_ok: bool = String(name) != "excavator"
@@ -190,6 +207,7 @@ func _build() -> void:
 			"name": String(name), "mm": mm, "pool": pool, "count": 0,
 			"width": aabb.size.x, "length": aabb.size.z, "wheels": wheel_slots,
 			"steer": steer_ok, "wheelbase": maxf(front_z - rear_z, 0.5),
+			"blob": blob_mm, "blob_scale": Vector3(aabb.size.x * 1.25 + 0.35, 1.0, aabb.size.z * 1.18 + 0.45),
 			"allowed": _allowed_edges(aabb.size.z * 2.0 + 1.0, aabb.size.x),
 		})
 	_built = true
@@ -244,6 +262,7 @@ func _new_mm(node_name: String, mesh: Mesh, pool: int) -> MultiMesh:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
+	mmi.layers = 4          # layer 3 only: kept out of the minimap camera (cull_mask 1), visible to the game/map cameras
 	add_child(mmi, false, Node.INTERNAL_MODE_BACK)
 	return mm
 
@@ -815,6 +834,9 @@ func _process(delta: float) -> void:
 		var cur: int = cursors[ti]
 		var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(pos2.x, ROAD_Y, pos2.y))
 		(t["mm"] as MultiMesh).set_instance_transform(cur, xf)
+		var bs: Vector3 = t["blob_scale"]
+		(t["blob"] as MultiMesh).set_instance_transform(cur, Transform3D(
+			Basis(xf.basis.x * bs.x, Vector3.UP, xf.basis.z * bs.z), Vector3(pos2.x, ROAD_Y + 0.025, pos2.y)))
 		for wd in t["wheels"]:
 			var wslot: Dictionary = wd
 			var ang: float = float(c["dist"]) / float(wslot["radius"])
@@ -827,6 +849,7 @@ func _process(delta: float) -> void:
 	for ti in range(_types.size()):
 		var t: Dictionary = _types[ti]
 		(t["mm"] as MultiMesh).visible_instance_count = cursors[ti]
+		(t["blob"] as MultiMesh).visible_instance_count = cursors[ti]
 		for wd in t["wheels"]:
 			(wd["mm"] as MultiMesh).visible_instance_count = cursors[ti]
 
