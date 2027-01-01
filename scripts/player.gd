@@ -1,20 +1,20 @@
 extends CharacterBody3D
-## First-person player: capsule collider + camera.
-## Move with WASD or arrow keys, Shift sprints, F toggles fly mode (Q/E descend/ascend),
-## Shift while flying doubles the fly speed. Mouse looks around (click to capture, Esc releases).
-## Position is clamped to the map boundary rectangle (scripts/boundary.gd) and the flight ceiling.
+## First-person player: capsule collider + camera, grounded movement only.
+## Move with WASD or arrow keys, Shift sprints, F toggles a ground speed boost
+## (boost speed = sprint_speed * boost_speed_multiplier; Shift while boosting doubles it).
+## Mouse looks around (click to capture, Esc releases). Position is clamped to the map boundary.
 
 const Boundary := preload("res://scripts/boundary.gd")
 
 @export var walk_speed := 4.5
 @export var sprint_speed := 9.0
-@export var fly_speed_multiplier := 4.0     # fly speed = sprint_speed * 4
-@export var fly_sprint_multiplier := 2.0    # Shift while flying doubles it
+@export var boost_speed_multiplier := 4.0     # boost speed = sprint_speed * 4
+@export var boost_sprint_multiplier := 2.0    # Shift while boosting doubles it
 @export var gravity := 18.0
 @export var mouse_sensitivity := 0.0022
 @export var pitch_limit := 1.5
 
-var flying := false
+var speed_boost := false
 var _pitch := 0.0
 var _web_look := false          # web fallback mouse-look active (works even if pointer lock is blocked)
 var _web_was_locked := false
@@ -62,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).physical_keycode
 		if key == KEY_F:
-			_set_flying(not flying)
+			_set_speed_boost(not speed_boost)
 		elif key == KEY_ESCAPE:
 			_capture_mouse(false)
 
@@ -112,10 +112,8 @@ func _install_web_pointer_lock() -> void:
 """)
 
 
-func _set_flying(on: bool) -> void:
-	flying = on
-	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING if on else CharacterBody3D.MOTION_MODE_GROUNDED
-	velocity = Vector3.ZERO
+func _set_speed_boost(on: bool) -> void:
+	speed_boost = on
 
 
 func _physics_process(delta: float) -> void:
@@ -130,22 +128,11 @@ func _physics_process(delta: float) -> void:
 		move.x += 1.0
 	var shift := Input.is_physical_key_pressed(KEY_SHIFT)
 
-	if flying:
-		var speed := sprint_speed * fly_speed_multiplier * (fly_sprint_multiplier if shift else 1.0)
-		var cb := _cam.global_transform.basis
-		var dir := cb.x * move.x + cb.z * move.y      # camera -Z is forward
-		if Input.is_physical_key_pressed(KEY_E):
-			dir.y += 1.0
-		if Input.is_physical_key_pressed(KEY_Q):
-			dir.y -= 1.0
-		if dir.length_squared() > 0.001:
-			dir = dir.normalized()
-		velocity = dir * speed
-		move_and_slide()
-		_clamp_to_map(true)
-		return
-
-	var speed := sprint_speed if shift else walk_speed
+	var speed := walk_speed
+	if speed_boost:
+		speed = sprint_speed * boost_speed_multiplier * (boost_sprint_multiplier if shift else 1.0)
+	elif shift:
+		speed = sprint_speed
 	var b := global_transform.basis
 	var dir := b.x * move.x + b.z * move.y
 	dir.y = 0.0
@@ -158,12 +145,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 	move_and_slide()
-	_clamp_to_map(false)
+	_clamp_to_map()
 
 
-func _clamp_to_map(flying_now: bool) -> void:
+func _clamp_to_map() -> void:
 	var r: Rect2 = Boundary.RECT
 	position.x = clampf(position.x, r.position.x, r.end.x)
 	position.z = clampf(position.z, r.position.y, r.end.y)
-	if flying_now:
-		position.y = minf(position.y, Boundary.MAX_Y)
