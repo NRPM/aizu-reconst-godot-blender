@@ -4,14 +4,14 @@ extends Node
 ## offline from the building/castle colliders (two eye heights, all directions). Tiles missing
 ## from the mask are moved from layer 1 to HIDDEN_LAYER: the gameplay camera excludes that layer,
 ## while the minimap / full map cameras include it so roofs behind a hidden street tile still show.
-## Above HIGH_Y or outside the grid every tile stays on layer 1 (plain frustum culling).
+## Above FLY_Y or outside the grid every tile stays on layer 1 (plain frustum culling).
 
 const META_PATH := "res://data/occlusion_meta.json"
 const MASK_PATH := "res://data/occlusion_masks.bin"
 const HIDDEN_LAYER := 1 << 19      # layer 20: occlusion-hidden tiles (shown only to map cameras)
 const TILE_LAYER := 1
 const RING := 1                    # union 3x3 cells: conservative against sliver misses / cell edges
-const HIGH_Y := 22.0               # city-local height above which occlusion is skipped (aerial views)
+const FLY_Y := 22.0                # city-local height above which occlusion is skipped
 
 var _aizu: Node3D
 var _player: Node3D
@@ -72,7 +72,7 @@ func _process(_delta: float) -> void:
 	var col := int(floor((lp.x - _x0) / _cell))
 	var row := int(floor((lp.z - _z0) / _cell))
 	var key := -1
-	if lp.y <= HIGH_Y and col >= 0 and col < _cols and row >= 0 and row < _rows:
+	if lp.y <= FLY_Y and col >= 0 and col < _cols and row >= 0 and row < _rows:
 		key = row * _cols + col
 	if key == _last_key:
 		return

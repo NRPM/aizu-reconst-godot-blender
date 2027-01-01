@@ -3,6 +3,7 @@ extends Node3D
 ## standing statically along the edge (vertical planes with fixed world coordinates, no billboarding).
 
 const RECT := Rect2(-2095.0, -803.81, 2956.21, 2577.32)  # playable x/z limit, city-local coords
+const MAX_Y := 150.0                                      # flight ceiling
 const ICON_M := 34.0                                      # billboard height (m)
 const SPACING := 90.0                                     # distance between icons along the edge (m)
 const TEX_PX := 256

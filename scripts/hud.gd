@@ -1,5 +1,5 @@
 extends CanvasLayer
-## On-screen control help (top-left). H hides / shows it; the Mode row follows Player.speed_boost.
+## On-screen control help (top-left). H hides / shows it; the Mode row follows Player.flying.
 
 const PANEL_BG := Color(0.07, 0.09, 0.12, 0.62)
 const KEY_BG := Color(1.0, 1.0, 1.0, 0.13)
@@ -7,11 +7,12 @@ const KEY_LINE := Color(1.0, 1.0, 1.0, 0.30)
 const TEXT_COL := Color(0.95, 0.96, 0.98)
 const DIM_COL := Color(0.72, 0.77, 0.84)
 const WALK_COL := Color(0.62, 0.92, 0.70)
-const BOOST_COL := Color(0.62, 0.82, 1.0)
+const FLY_COL := Color(0.62, 0.82, 1.0)
 const ROWS := [
 	[["W", "A", "S", "D"], "Move (arrow keys too)"],
-	[["Shift"], "Sprint / boost faster"],
-	[["F"], "Toggle speed boost"],
+	[["Shift"], "Sprint / fly faster"],
+	[["F"], "Toggle fly mode"],
+	[["Q", "E"], "Fly: down / up"],
 	[["Mouse"], "Look around"],
 	[["Esc"], "Release cursor (click to recapture)"],
 	[["M"], "Open / close map"],
@@ -20,7 +21,7 @@ const ROWS := [
 
 var _mode_label: Label
 var _player: Node
-var _was_boosted := false
+var _was_flying := false
 var _hint: Label
 var _web := false
 
@@ -53,12 +54,12 @@ func _process(_delta: float) -> void:
 func _sync_mode() -> void:
 	if _mode_label == null:
 		return
-	var boosted: bool = _player != null and bool(_player.get("speed_boost"))
-	if boosted == _was_boosted and _mode_label.text != "":
+	var flying: bool = _player != null and bool(_player.get("flying"))
+	if flying == _was_flying and _mode_label.text != "":
 		return
-	_was_boosted = boosted
-	_mode_label.text = "Speed boost" if boosted else "Walking"
-	_mode_label.add_theme_color_override("font_color", BOOST_COL if boosted else WALK_COL)
+	_was_flying = flying
+	_mode_label.text = "Flying" if flying else "Walking"
+	_mode_label.add_theme_color_override("font_color", FLY_COL if flying else WALK_COL)
 
 
 func _build() -> void:
