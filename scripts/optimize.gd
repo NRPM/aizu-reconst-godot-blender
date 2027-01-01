@@ -3,8 +3,9 @@ extends Node
 ## for grass and far-background tiles, and a draw distance on grass. Geometry, colours and lighting are
 ## untouched; only what is worth rendering/shadowing at distance is trimmed.
 
+const OcclusionScript := preload("res://scripts/occlusion.gd")
 const GRASS_RANGE := 75.0
-const NO_SHADOW_PREFIXES := ["grass_", "far_", "terrain_", "landuse_", "roads_", "rail_", "dress_"]
+const NO_SHADOW_PREFIXES := ["grass_", "far_", "terrain_", "landuse_", "roads_", "rail_", "dress_", "tile_"]
 
 
 func _ready() -> void:
@@ -30,3 +31,7 @@ func _ready() -> void:
 			if n.begins_with(pre):
 				gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				break
+	var occ := OcclusionScript.new()
+	occ.name = "Occlusion"
+	occ.setup(aizu)
+	add_child(occ)
