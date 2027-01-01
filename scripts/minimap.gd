@@ -214,7 +214,7 @@ func _build() -> void:
 	_cam.position = Vector3(0.0, CAM_H, 0.0)
 	_cam.rotation.x = -PI * 0.5
 	_cam.current = true
-	_cam.cull_mask = 1 | (1 << 19)        # layer 1 + occlusion-hidden tiles: no sun / cars / pedestrians
+	_cam.cull_mask = 1        # layer 1 only: no sun (layer 2 -> no shadows) and no cars / pedestrians (layer 3)
 	_cam.environment = _map_env()
 	_rig.add_child(_cam)
 
